@@ -1,0 +1,7 @@
+{
+    "accuracy": 0.8629032258064516,
+    "macro_f1": 0.8091090135379153,
+    "training_records": 492,
+    "testing_records": 124,
+    "categories": 19
+}
