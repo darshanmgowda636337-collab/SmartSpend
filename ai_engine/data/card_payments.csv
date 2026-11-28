@@ -1,0 +1,144 @@
+Date,Description,Amount,Transaction Type,Category,Account Name,Month
+2018-01-03,Credit Card Payment,2298.09,credit,Credit Card Payment,Platinum Card,2018-01
+2018-01-22,Credit Card Payment,554.99,credit,Credit Card Payment,Platinum Card,2018-01
+2018-01-22,Credit Card Payment,309.81,credit,Credit Card Payment,Silver Card,2018-01
+2018-01-22,Credit Card Payment,554.99,debit,Credit Card Payment,Checking,2018-01
+2018-01-23,Credit Card Payment,309.81,debit,Credit Card Payment,Checking,2018-01
+2018-02-05,Credit Card Payment,145.14,credit,Credit Card Payment,Platinum Card,2018-02
+2018-02-06,Credit Card Payment,154.13,credit,Credit Card Payment,Silver Card,2018-02
+2018-02-07,Credit Card Payment,154.13,debit,Credit Card Payment,Checking,2018-02
+2018-02-26,Credit Card Payment,765.37,credit,Credit Card Payment,Platinum Card,2018-02
+2018-02-26,Credit Card Payment,156.11,credit,Credit Card Payment,Silver Card,2018-02
+2018-02-26,Credit Card Payment,765.37,debit,Credit Card Payment,Checking,2018-02
+2018-02-27,Credit Card Payment,156.11,debit,Credit Card Payment,Checking,2018-02
+2018-03-05,Credit Card Payment,761.59,credit,Credit Card Payment,Silver Card,2018-03
+2018-03-05,Credit Card Payment,761.59,debit,Credit Card Payment,Checking,2018-03
+2018-03-23,Credit Card Payment,559.91,credit,Credit Card Payment,Platinum Card,2018-03
+2018-03-23,Credit Card Payment,559.91,debit,Credit Card Payment,Checking,2018-03
+2018-04-02,Credit Card Payment,817.14,credit,Credit Card Payment,Silver Card,2018-04
+2018-04-02,Credit Card Payment,817.14,debit,Credit Card Payment,Checking,2018-04
+2018-04-04,Credit Card Payment,363.08,credit,Credit Card Payment,Platinum Card,2018-04
+2018-04-04,Credit Card Payment,363.08,debit,Credit Card Payment,Checking,2018-04
+2018-04-26,Credit Card Payment,769.72,credit,Credit Card Payment,Silver Card,2018-04
+2018-04-26,Credit Card Payment,1216.94,credit,Credit Card Payment,Platinum Card,2018-04
+2018-04-26,Credit Card Payment,1216.94,debit,Credit Card Payment,Checking,2018-04
+2018-04-27,Credit Card Payment,769.72,debit,Credit Card Payment,Checking,2018-04
+2018-05-09,Credit Card Payment,601.4,credit,Credit Card Payment,Platinum Card,2018-05
+2018-05-09,Credit Card Payment,601.4,debit,Credit Card Payment,Checking,2018-05
+2018-05-19,Credit Card Payment,207.08,credit,Credit Card Payment,Platinum Card,2018-05
+2018-05-21,Credit Card Payment,283.07,credit,Credit Card Payment,Silver Card,2018-05
+2018-05-22,Credit Card Payment,283.07,debit,Credit Card Payment,Checking,2018-05
+2018-06-02,Credit Card Payment,235.18,credit,Credit Card Payment,Silver Card,2018-06
+2018-06-02,Credit Card Payment,466.36,credit,Credit Card Payment,Platinum Card,2018-06
+2018-06-04,Credit Card Payment,235.18,debit,Credit Card Payment,Checking,2018-06
+2018-06-14,Credit Card Payment,283.44,credit,Credit Card Payment,Platinum Card,2018-06
+2018-06-14,Credit Card Payment,283.44,debit,Credit Card Payment,Checking,2018-06
+2018-06-20,Credit Card Payment,89.45,credit,Credit Card Payment,Silver Card,2018-06
+2018-06-21,Credit Card Payment,89.45,debit,Credit Card Payment,Checking,2018-06
+2018-06-25,Credit Card Payment,942.76,credit,Credit Card Payment,Platinum Card,2018-06
+2018-06-25,Credit Card Payment,942.76,debit,Credit Card Payment,Checking,2018-06
+2018-07-08,Credit Card Payment,259.87,credit,Credit Card Payment,Platinum Card,2018-07
+2018-07-09,Credit Card Payment,242.16,credit,Credit Card Payment,Silver Card,2018-07
+2018-07-09,Credit Card Payment,259.87,debit,Credit Card Payment,Checking,2018-07
+2018-07-10,Credit Card Payment,242.16,debit,Credit Card Payment,Checking,2018-07
+2018-07-20,Credit Card Payment,61.43,credit,Credit Card Payment,Silver Card,2018-07
+2018-07-20,Credit Card Payment,102.88,credit,Credit Card Payment,Platinum Card,2018-07
+2018-07-20,Credit Card Payment,102.88,debit,Credit Card Payment,Checking,2018-07
+2018-07-23,Credit Card Payment,61.43,debit,Credit Card Payment,Checking,2018-07
+2018-08-02,Credit Card Payment,816.27,credit,Credit Card Payment,Platinum Card,2018-08
+2018-08-15,Credit Card Payment,269.56,credit,Credit Card Payment,Silver Card,2018-08
+2018-08-15,Credit Card Payment,159.38,credit,Credit Card Payment,Platinum Card,2018-08
+2018-08-16,Credit Card Payment,269.56,debit,Credit Card Payment,Checking,2018-08
+2018-08-21,Credit Card Payment,34.18,credit,Credit Card Payment,Silver Card,2018-08
+2018-08-21,Credit Card Payment,99.76,credit,Credit Card Payment,Platinum Card,2018-08
+2018-08-21,Credit Card Payment,99.76,debit,Credit Card Payment,Checking,2018-08
+2018-08-22,Credit Card Payment,34.18,debit,Credit Card Payment,Checking,2018-08
+2018-09-04,Credit Card Payment,687.29,credit,Credit Card Payment,Platinum Card,2018-09
+2018-09-04,Credit Card Payment,687.29,debit,Credit Card Payment,Checking,2018-09
+2018-09-14,Credit Card Payment,134.34,credit,Credit Card Payment,Platinum Card,2018-09
+2018-09-28,Credit Card Payment,128.12,credit,Credit Card Payment,Silver Card,2018-09
+2018-09-28,Credit Card Payment,284.96,credit,Credit Card Payment,Platinum Card,2018-09
+2018-09-28,Credit Card Payment,284.96,debit,Credit Card Payment,Checking,2018-09
+2018-10-01,Credit Card Payment,128.12,debit,Credit Card Payment,Checking,2018-10
+2018-10-02,Credit Card Payment,124.03,credit,Credit Card Payment,Platinum Card,2018-10
+2018-10-02,Credit Card Payment,124.03,debit,Credit Card Payment,Checking,2018-10
+2018-10-21,Credit Card Payment,544.37,credit,Credit Card Payment,Platinum Card,2018-10
+2018-10-22,Credit Card Payment,353.83,credit,Credit Card Payment,Silver Card,2018-10
+2018-10-22,Credit Card Payment,353.83,debit,Credit Card Payment,Checking,2018-10
+2018-11-02,Credit Card Payment,262.51,credit,Credit Card Payment,Platinum Card,2018-11
+2018-11-02,Credit Card Payment,262.51,debit,Credit Card Payment,Checking,2018-11
+2018-11-20,Credit Card Payment,421.96,credit,Credit Card Payment,Platinum Card,2018-11
+2018-11-29,Credit Card Payment,582.99,credit,Credit Card Payment,Silver Card,2018-11
+2018-11-29,Credit Card Payment,751.5,credit,Credit Card Payment,Platinum Card,2018-11
+2018-11-30,Credit Card Payment,582.99,debit,Credit Card Payment,Checking,2018-11
+2018-12-18,Credit Card Payment,311.02,credit,Credit Card Payment,Platinum Card,2018-12
+2018-12-18,Credit Card Payment,311.02,debit,Credit Card Payment,Checking,2018-12
+2018-12-20,Credit Card Payment,464.03,credit,Credit Card Payment,Silver Card,2018-12
+2018-12-21,Credit Card Payment,464.03,debit,Credit Card Payment,Checking,2018-12
+2018-12-29,Credit Card Payment,860.05,credit,Credit Card Payment,Platinum Card,2018-12
+2019-01-02,Credit Card Payment,499.6,debit,Credit Card Payment,Checking,2019-01
+2019-01-09,Credit Card Payment,491.45,credit,Credit Card Payment,Platinum Card,2019-01
+2019-01-09,Credit Card Payment,491.45,debit,Credit Card Payment,Checking,2019-01
+2019-01-09,Credit Card Payment,281.84,debit,Credit Card Payment,Checking,2019-01
+2019-01-21,Credit Card Payment,277.99,credit,Credit Card Payment,Silver Card,2019-01
+2019-01-22,Credit Card Payment,277.99,debit,Credit Card Payment,Checking,2019-01
+2019-01-31,Credit Card Payment,1900.0,debit,Credit Card Payment,Checking,2019-01
+2019-02-11,Credit Card Payment,133.95,debit,Credit Card Payment,Checking,2019-02
+2019-02-15,Credit Card Payment,207.47,credit,Credit Card Payment,Platinum Card,2019-02
+2019-02-15,Credit Card Payment,207.47,debit,Credit Card Payment,Checking,2019-02
+2019-02-19,Credit Card Payment,574.84,debit,Credit Card Payment,Checking,2019-02
+2019-02-20,Credit Card Payment,292.54,credit,Credit Card Payment,Silver Card,2019-02
+2019-02-21,Credit Card Payment,292.54,debit,Credit Card Payment,Checking,2019-02
+2019-03-06,Credit Card Payment,491.86,debit,Credit Card Payment,Checking,2019-03
+2019-03-13,Credit Card Payment,532.86,credit,Credit Card Payment,Platinum Card,2019-03
+2019-03-13,Credit Card Payment,301.79,credit,Credit Card Payment,Silver Card,2019-03
+2019-03-14,Credit Card Payment,305.27,debit,Credit Card Payment,Checking,2019-03
+2019-03-14,Credit Card Payment,301.79,debit,Credit Card Payment,Checking,2019-03
+2019-03-31,Credit Card Payment,957.6,credit,Credit Card Payment,Platinum Card,2019-03
+2019-04-01,Credit Card Payment,1552.65,debit,Credit Card Payment,Checking,2019-04
+2019-04-01,Credit Card Payment,600.51,credit,Credit Card Payment,Platinum Card,2019-04
+2019-04-09,Credit Card Payment,436.75,debit,Credit Card Payment,Checking,2019-04
+2019-04-18,Credit Card Payment,604.32,credit,Credit Card Payment,Silver Card,2019-04
+2019-04-18,Credit Card Payment,458.1,credit,Credit Card Payment,Platinum Card,2019-04
+2019-04-19,Credit Card Payment,604.32,debit,Credit Card Payment,Checking,2019-04
+2019-04-27,Credit Card Payment,268.96,credit,Credit Card Payment,Silver Card,2019-04
+2019-04-29,Credit Card Payment,268.96,debit,Credit Card Payment,Checking,2019-04
+2019-05-03,Credit Card Payment,758.07,debit,Credit Card Payment,Checking,2019-05
+2019-05-13,Credit Card Payment,480.88,debit,Credit Card Payment,Checking,2019-05
+2019-05-17,Credit Card Payment,575.33,credit,Credit Card Payment,Platinum Card,2019-05
+2019-05-20,Credit Card Payment,415.47,debit,Credit Card Payment,Checking,2019-05
+2019-05-24,Credit Card Payment,765.68,credit,Credit Card Payment,Silver Card,2019-05
+2019-05-28,Credit Card Payment,765.68,debit,Credit Card Payment,Checking,2019-05
+2019-06-03,Credit Card Payment,260.95,credit,Credit Card Payment,Platinum Card,2019-06
+2019-06-07,Credit Card Payment,458.56,debit,Credit Card Payment,Checking,2019-06
+2019-06-13,Credit Card Payment,152.72,credit,Credit Card Payment,Platinum Card,2019-06
+2019-06-13,Credit Card Payment,152.72,debit,Credit Card Payment,Checking,2019-06
+2019-06-20,Credit Card Payment,375.26,debit,Credit Card Payment,Checking,2019-06
+2019-06-20,Credit Card Payment,100.68,credit,Credit Card Payment,Silver Card,2019-06
+2019-06-21,Credit Card Payment,100.68,debit,Credit Card Payment,Checking,2019-06
+2019-07-06,Credit Card Payment,220.08,credit,Credit Card Payment,Silver Card,2019-07
+2019-07-08,Credit Card Payment,305.28,debit,Credit Card Payment,Checking,2019-07
+2019-07-08,Credit Card Payment,220.08,debit,Credit Card Payment,Checking,2019-07
+2019-07-09,Credit Card Payment,549.72,credit,Credit Card Payment,Platinum Card,2019-07
+2019-07-18,Credit Card Payment,814.5,debit,Credit Card Payment,Checking,2019-07
+2019-07-19,Credit Card Payment,115.52,credit,Credit Card Payment,Platinum Card,2019-07
+2019-07-22,Credit Card Payment,257.08,credit,Credit Card Payment,Silver Card,2019-07
+2019-07-23,Credit Card Payment,257.08,debit,Credit Card Payment,Checking,2019-07
+2019-08-05,Credit Card Payment,349.28,credit,Credit Card Payment,Platinum Card,2019-08
+2019-08-05,Credit Card Payment,117.65,credit,Credit Card Payment,Silver Card,2019-08
+2019-08-06,Credit Card Payment,521.17,debit,Credit Card Payment,Checking,2019-08
+2019-08-06,Credit Card Payment,117.65,debit,Credit Card Payment,Checking,2019-08
+2019-08-15,Credit Card Payment,335.2,debit,Credit Card Payment,Checking,2019-08
+2019-08-17,Credit Card Payment,87.17,credit,Credit Card Payment,Platinum Card,2019-08
+2019-08-19,Credit Card Payment,1248.95,debit,Credit Card Payment,Checking,2019-08
+2019-09-06,Credit Card Payment,1390.37,credit,Credit Card Payment,Platinum Card,2019-09
+2019-09-06,Credit Card Payment,1390.37,debit,Credit Card Payment,Checking,2019-09
+2019-09-06,Credit Card Payment,502.75,debit,Credit Card Payment,Checking,2019-09
+2019-09-11,Credit Card Payment,360.56,credit,Credit Card Payment,Silver Card,2019-09
+2019-09-12,Credit Card Payment,360.56,debit,Credit Card Payment,Checking,2019-09
+2019-09-16,Credit Card Payment,90.57,debit,Credit Card Payment,Checking,2019-09
+2019-09-16,Credit Card Payment,90.57,credit,Credit Card Payment,Silver Card,2019-09
+2019-09-17,Credit Card Payment,186.13,credit,Credit Card Payment,Platinum Card,2019-09
+2019-09-18,Credit Card Payment,1606.46,debit,Credit Card Payment,Checking,2019-09
+2019-09-20,Credit Card Payment,9.43,credit,Credit Card Payment,Silver Card,2019-09
+2019-09-23,Credit Card Payment,9.43,debit,Credit Card Payment,Checking,2019-09
