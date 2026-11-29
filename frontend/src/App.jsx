@@ -1,21 +1,21 @@
 
 import { useEffect, useMemo, useState } from "react";
+import * as XLSX from "xlsx";
+import workbookUrl from "../data/personal_transactions_dashboard_ready.xlsx?url";
 import {
   LayoutDashboard, Wallet, ArrowDownLeft, ArrowUpRight,
   Target, Settings, Search, Plus, Download, Trash2, Edit2,
-  Menu, X, TrendingUp, CalendarDays, AlertTriangle,
-  PieChart as PieIcon, Filter, ChevronDown
+  Menu, X, TrendingUp, AlertTriangle,
+  PieChart as PieIcon, Filter
 } from "lucide-react";
 import {
-  ResponsiveContainer, AreaChart, Area, BarChart, Bar,
-  PieChart, Pie, Cell, XAxis, YAxis, Tooltip,
-  CartesianGrid, Legend
+  ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell,
+  XAxis, YAxis, Tooltip, CartesianGrid, Legend
 } from "recharts";
 import "./App.css";
 
 const EXPENSE_CATEGORIES = [
-  "Food", "Shopping", "Transportation",
-  "Entertainment", "Utilities", "Other"
+  "Food", "Shopping", "Transportation", "Entertainment", "Utilities", "Other"
 ];
 
 const INCOME_CATEGORIES = [
@@ -23,10 +23,10 @@ const INCOME_CATEGORIES = [
 ];
 
 const INITIAL_TRANSACTIONS = [
-  { id: 1, name: "Grocery Shopping", category: "Food", date: "2026-11-28", amount: "-₹2500", type: "expense" },
-  { id: 2, name: "Monthly Salary", category: "Salary", date: "2026-11-27", amount: "+₹45000", type: "income" },
-  { id: 3, name: "Electricity Bill", category: "Utilities", date: "2026-11-25", amount: "-₹1200", type: "expense" },
-  { id: 4, name: "Freelance Project", category: "Freelance", date: "2026-11-22", amount: "+₹8000", type: "income" }
+  { id: 1, name: "Grocery Shopping", category: "Food", date: "2026-11-28", amount: 2500, type: "expense" },
+  { id: 2, name: "Monthly Salary", category: "Salary", date: "2026-11-27", amount: 45000, type: "income" },
+  { id: 3, name: "Electricity Bill", category: "Utilities", date: "2026-11-25", amount: 1200, type: "expense" },
+  { id: 4, name: "Freelance Project", category: "Freelance", date: "2026-11-22", amount: 8000, type: "income" }
 ];
 
 const INITIAL_BUDGETS = [
@@ -51,15 +51,23 @@ function readStorage(key, fallback) {
 }
 
 function amountValue(value) {
-  return Math.abs(Number(String(value ?? "").replace(/[₹,+\s,]/g, "")) || 0);
+  return Math.abs(Number(String(value ?? "").replace(/[₹$€£,+\s,]/g, "")) || 0);
 }
 
 function parseDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value;
+  }
+
   if (!value) return new Date();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [year, month, day] = value.split("-").map(Number);
+
+  const text = String(value);
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
+    const [year, month, day] = text.slice(0, 10).split("-").map(Number);
     return new Date(year, month - 1, day);
   }
+
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
@@ -85,11 +93,62 @@ function formatDate(value) {
   });
 }
 
+async function loadExcelTransactions() {
+  const response = await fetch(workbookUrl);
+
+  if (!response.ok) {
+    throw new Error("Could not load the Excel dataset.");
+  }
+
+  const buffer = await response.arrayBuffer();
+  const workbook = XLSX.read(buffer, {
+    type: "array",
+    cellDates: true
+  });
+
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+  return rows.map((row, index) => {
+    const category = String(row.Category || "Other").trim();
+    const transactionType = String(row["Transaction Type"] || "").toLowerCase().trim();
+
+    let date;
+
+    if (row.Date instanceof Date) {
+      date = dateString(row.Date);
+    } else if (typeof row.Date === "number") {
+      const parsed = XLSX.SSF.parse_date_code(row.Date);
+      date = `${parsed.y}-${String(parsed.m).padStart(2, "0")}-${String(parsed.d).padStart(2, "0")}`;
+    } else {
+      date = String(row.Date || "").slice(0, 10);
+    }
+
+    const isTransfer = category.toLowerCase() === "credit card payment";
+
+    const type = isTransfer
+      ? "transfer"
+      : transactionType === "credit"
+        ? "income"
+        : "expense";
+
+    return {
+      id: index + 1,
+      name: String(row.Description || "Transaction"),
+      category,
+      date,
+      amount: Math.abs(Number(row.Amount) || 0),
+      type,
+      account: String(row["Account Name"] || ""),
+      month: String(row.Month || date.slice(0, 7))
+    };
+  }).filter(t => t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date));
+}
+
 function App() {
   const [page, setPage] = useState("Dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  // Existing storage keys are intentionally preserved.
   const [transactions, setTransactions] = useState(() =>
     readStorage("smartspend_transactions", INITIAL_TRANSACTIONS)
   );
@@ -133,7 +192,46 @@ function App() {
   const [sortOrder, setSortOrder] = useState("newest");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [reportMonth, setReportMonth] = useState(monthKey(new Date()));
+  const [reportMonth, setReportMonth] = useState("");
+
+  // Import the Excel dataset once. Existing user edits are preserved on later visits.
+  useEffect(() => {
+    if (localStorage.getItem("smartspend_dataset_imported_v1") === "true") {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function importDataset() {
+      try {
+        const excelTransactions = await loadExcelTransactions();
+
+        if (!cancelled && excelTransactions.length > 0) {
+          setTransactions(excelTransactions);
+          localStorage.setItem("smartspend_dataset_imported_v1", "true");
+
+          // Remove only the original example budgets, not user-created budgets.
+          setBudgets(current => {
+            const isExampleBudgets =
+              current.length === 3 &&
+              current.some(b => b.category === "Food") &&
+              current.some(b => b.category === "Transportation") &&
+              current.some(b => b.category === "Entertainment");
+
+            return isExampleBudgets ? [] : current;
+          });
+        }
+      } catch (error) {
+        console.error("Excel import failed:", error);
+      }
+    }
+
+    importDataset();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("smartspend_transactions", JSON.stringify(transactions));
@@ -156,6 +254,29 @@ function App() {
       maximumFractionDigits: 0
     }).format(value || 0);
 
+  const expenseCategories = useMemo(() => {
+    const datasetCategories = transactions
+      .filter(t => t.type === "expense")
+      .map(t => t.category)
+      .filter(Boolean);
+
+    return [...new Set([...datasetCategories, ...EXPENSE_CATEGORIES])].sort();
+  }, [transactions]);
+
+  const incomeCategories = useMemo(() => {
+    const datasetCategories = transactions
+      .filter(t => t.type === "income")
+      .map(t => t.category)
+      .filter(Boolean);
+
+    return [...new Set([...datasetCategories, ...INCOME_CATEGORIES])].sort();
+  }, [transactions]);
+
+  const allCategories = useMemo(() =>
+    [...new Set(transactions.map(t => t.category).filter(Boolean))].sort(),
+    [transactions]
+  );
+
   const totalIncome = transactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + amountValue(t.amount), 0);
@@ -166,8 +287,23 @@ function App() {
 
   const balance = totalIncome - totalExpenses;
 
-  const now = new Date();
-  const currentMonth = monthKey(now);
+  // Use the newest month present in the dataset, not the computer's current month.
+  const latestMonth = useMemo(() => {
+    const months = transactions
+      .map(t => monthKey(t.date))
+      .sort();
+
+    return months.length ? months[months.length - 1] : monthKey(new Date());
+  }, [transactions]);
+
+  const currentMonth = latestMonth;
+
+  // Set the report's initial month from the dataset, but preserve the user's selection.
+  useEffect(() => {
+    if (!reportMonth && latestMonth) {
+      setReportMonth(latestMonth);
+    }
+  }, [latestMonth, reportMonth]);
 
   const monthlyTransactions = transactions.filter(
     t => monthKey(t.date) === currentMonth
@@ -206,9 +342,11 @@ function App() {
         date: dateString(transaction.date)
       });
     } else {
+      const categories = type === "income" ? incomeCategories : expenseCategories;
+
       setTransactionForm({
         name: "",
-        category: type === "income" ? "Salary" : "Food",
+        category: categories[0] || "Other",
         amount: "",
         type,
         date: dateString(new Date())
@@ -232,9 +370,7 @@ function App() {
       name: transactionForm.name.trim(),
       category: transactionForm.category,
       date: transactionForm.date,
-      amount: transactionForm.type === "income"
-        ? `+₹${amount}`
-        : `-₹${amount}`,
+      amount,
       type: transactionForm.type
     };
 
@@ -258,7 +394,7 @@ function App() {
     setEditingBudget(budget);
     setBudgetForm(budget
       ? { category: budget.category, limit: String(budget.limit) }
-      : { category: "Food", limit: "" }
+      : { category: expenseCategories[0] || "Other", limit: "" }
     );
     setBudgetModal(true);
   };
@@ -320,7 +456,7 @@ function App() {
 
     if (search.trim()) {
       result = result.filter(t =>
-        `${t.name} ${t.category}`.toLowerCase().includes(search.toLowerCase())
+        `${t.name} ${t.category} ${t.account || ""}`.toLowerCase().includes(search.toLowerCase())
       );
     }
 
@@ -342,14 +478,19 @@ function App() {
     return result;
   }, [transactions, page, filterType, filterCategory, search, fromDate, toDate, sortOrder]);
 
+  // Build the chart from the six latest months actually present in the Excel data.
   const monthlyChartData = useMemo(() => {
-    return Array.from({ length: 6 }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
-      const key = monthKey(date);
+    const months = [...new Set(transactions.map(t => monthKey(t.date)))]
+      .sort()
+      .slice(-6);
+
+    return months.map(key => {
       const items = transactions.filter(t => monthKey(t.date) === key);
 
       return {
-        month: date.toLocaleDateString("en-IN", { month: "short" }),
+        month: key,
+        label: new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1)
+          .toLocaleDateString("en-IN", { month: "short", year: "2-digit" }),
         Income: items.filter(t => t.type === "income")
           .reduce((sum, t) => sum + amountValue(t.amount), 0),
         Expenses: items.filter(t => t.type === "expense")
@@ -360,6 +501,7 @@ function App() {
 
   const categoryChartData = useMemo(() => {
     const totals = {};
+
     transactions
       .filter(t => t.type === "expense" && monthKey(t.date) === currentMonth)
       .forEach(t => {
@@ -369,23 +511,34 @@ function App() {
     return Object.entries(totals).map(([name, value]) => ({ name, value }));
   }, [transactions, currentMonth]);
 
-  const reportTransactions = transactions.filter(t => monthKey(t.date) === reportMonth);
+  const reportTransactions = transactions.filter(
+    t => monthKey(t.date) === (reportMonth || currentMonth)
+  );
+
   const reportIncome = reportTransactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + amountValue(t.amount), 0);
+
   const reportExpenses = reportTransactions
     .filter(t => t.type === "expense")
     .reduce((sum, t) => sum + amountValue(t.amount), 0);
 
+  const reportCategories = [...new Set(
+    reportTransactions
+      .filter(t => t.type === "expense")
+      .map(t => t.category)
+  )].sort();
+
   const exportCSV = () => {
     const rows = [
-      ["Name", "Category", "Date", "Type", "Amount"],
+      ["Name", "Category", "Date", "Type", "Amount", "Account"],
       ...filteredTransactions.map(t => [
         t.name,
         t.category,
         dateString(t.date),
         t.type,
-        amountValue(t.amount)
+        amountValue(t.amount),
+        t.account || ""
       ])
     ];
 
@@ -460,6 +613,7 @@ function App() {
     td { padding: 14px 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     .amount-income { color: #059669; font-weight: 700; }
     .amount-expense { color: #e11d48; font-weight: 700; }
+    .amount-transfer { color: #64748b; font-weight: 700; }
     .action-row { display: flex; gap: 6px; }
     .icon-btn { border: 1px solid #e2e8f0; background: white; color: #64748b; border-radius: 7px; padding: 7px; display: inline-grid; place-items: center; }
     .icon-btn:hover { background: #f8fafc; }
@@ -524,7 +678,7 @@ function App() {
         <div className="search-field">
           <Search size={16} color="#94a3b8" />
           <input
-            placeholder="Search name or category..."
+            placeholder="Search name, category or account..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -532,9 +686,7 @@ function App() {
 
         <select className="field" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
           <option value="All">All categories</option>
-          {[...new Set(transactions.map(t => t.category))].map(c => (
-            <option key={c}>{c}</option>
-          ))}
+          {allCategories.map(c => <option key={c}>{c}</option>)}
         </select>
 
         {page === "Transactions" && (
@@ -542,6 +694,7 @@ function App() {
             <option>All</option>
             <option>Income</option>
             <option>Expense</option>
+            <option>Transfer</option>
           </select>
         )}
 
@@ -574,7 +727,7 @@ function App() {
           <table>
             <thead>
               <tr>
-                <th>Description</th><th>Category</th><th>Date</th><th>Type</th><th>Amount</th><th>Actions</th>
+                <th>Description</th><th>Category</th><th>Date</th><th>Account</th><th>Type</th><th>Amount</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -583,15 +736,22 @@ function App() {
                   <td><strong>{t.name}</strong></td>
                   <td><span className="category-pill">{t.category}</span></td>
                   <td>{formatDate(t.date)}</td>
-                  <td>{t.type === "income" ? "Income" : "Expense"}</td>
-                  <td className={t.type === "income" ? "amount-income" : "amount-expense"}>
-                    {t.type === "income" ? "+" : "-"}{money(amountValue(t.amount))}
+                  <td>{t.account || "—"}</td>
+                  <td>{t.type === "income" ? "Income" : t.type === "transfer" ? "Transfer" : "Expense"}</td>
+                  <td className={
+                    t.type === "income" ? "amount-income" :
+                    t.type === "transfer" ? "amount-transfer" : "amount-expense"
+                  }>
+                    {t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}
+                    {money(amountValue(t.amount))}
                   </td>
                   <td>
                     <div className="action-row">
-                      <button className="icon-btn" title="Edit" onClick={() => openTransaction(t)}>
-                        <Edit2 size={14} />
-                      </button>
+                      {t.type !== "transfer" && (
+                        <button className="icon-btn" title="Edit" onClick={() => openTransaction(t)}>
+                          <Edit2 size={14} />
+                        </button>
+                      )}
                       <button className="icon-btn danger-btn" title="Delete" onClick={() => deleteTransaction(t.id)}>
                         <Trash2 size={14} />
                       </button>
@@ -611,7 +771,7 @@ function App() {
       <div className="panel-heading">
         <div>
           <h2>Monthly Budgets</h2>
-          <p className="subtitle">Your spending limits for this month</p>
+          <p className="subtitle">Your spending limits for {currentMonth}</p>
         </div>
         <button className="primary-btn" onClick={() => openBudget()}>
           <Plus size={16} /> Add Budget
@@ -619,12 +779,14 @@ function App() {
       </div>
 
       {budgets.length === 0 ? (
-        <div className="empty-state">No budgets yet. Create your first budget.</div>
+        <div className="empty-state">
+          No budgets yet. Create a budget using one of your dataset's expense categories.
+        </div>
       ) : (
         <div className="budget-grid">
           {budgets.map(b => {
             const spent = getBudgetSpent(b.category);
-            const percent = Math.min((spent / b.limit) * 100, 100);
+            const percent = b.limit > 0 ? Math.min((spent / b.limit) * 100, 100) : 0;
             const over = spent > b.limit;
 
             return (
@@ -645,13 +807,10 @@ function App() {
                   <strong>{money(b.limit)}</strong>
                 </div>
                 <div className="progress">
-                  <div
-                    className="progress-fill"
-                    style={{
-                      width: `${percent}%`,
-                      background: over ? "#e11d48" : percent > 80 ? "#f59e0b" : "#4f46e5"
-                    }}
-                  />
+                  <div className="progress-fill" style={{
+                    width: `${percent}%`,
+                    background: over ? "#e11d48" : percent > 80 ? "#f59e0b" : "#4f46e5"
+                  }} />
                 </div>
                 <p className="subtitle">{Math.round(percent)}% used</p>
                 {over ? (
@@ -675,17 +834,17 @@ function App() {
         <div className="stat-card">
           <div className="stat-top"><span>Total Balance</span><span className="icon-box"><Wallet size={18} /></span></div>
           <div className="stat-value">{money(balance)}</div>
-          <div className="stat-note">All recorded transactions</div>
+          <div className="stat-note">All recorded transactions, excluding transfers</div>
         </div>
         <div className="stat-card">
           <div className="stat-top"><span>Monthly Income</span><span className="icon-box" style={{ color: "#059669", background: "#ecfdf5" }}><ArrowDownLeft size={18} /></span></div>
           <div className="stat-value" style={{ color: "#059669" }}>{money(monthlyIncome)}</div>
-          <div className="stat-note">Income this month</div>
+          <div className="stat-note">Income in {currentMonth}</div>
         </div>
         <div className="stat-card">
           <div className="stat-top"><span>Monthly Expenses</span><span className="icon-box" style={{ color: "#e11d48", background: "#fff1f2" }}><ArrowUpRight size={18} /></span></div>
           <div className="stat-value" style={{ color: "#e11d48" }}>{money(monthlyExpenses)}</div>
-          <div className="stat-note">Expenses this month</div>
+          <div className="stat-note">Expenses in {currentMonth}</div>
         </div>
         <div className="stat-card">
           <div className="stat-top"><span>Savings Rate</span><span className="icon-box" style={{ color: "#0d9488", background: "#f0fdfa" }}><TrendingUp size={18} /></span></div>
@@ -697,55 +856,68 @@ function App() {
       <div className="panel-grid">
         <section className="panel">
           <div className="panel-heading">
-            <div><h2>Income vs Expenses</h2><p className="subtitle">Last six months</p></div>
+            <div><h2>Income vs Expenses</h2><p className="subtitle">Latest months in your dataset</p></div>
           </div>
           <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlyChartData}>
-                <defs>
-                  <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="expenseFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} width={55} />
-                <Tooltip formatter={value => money(value)} />
-                <Legend />
-                <Area type="monotone" dataKey="Income" stroke="#10b981" fill="url(#incomeFill)" strokeWidth={2.5} />
-                <Area type="monotone" dataKey="Expenses" stroke="#f43f5e" fill="url(#expenseFill)" strokeWidth={2.5} />
-              </AreaChart>
-            </ResponsiveContainer>
+            {monthlyChartData.length === 0 ? (
+              <div className="empty-state">No monthly data available.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={monthlyChartData}>
+                  <defs>
+                    <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="expenseFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} />
+                  <YAxis axisLine={false} tickLine={false} width={55} />
+                  <Tooltip formatter={value => money(value)} />
+                  <Legend />
+                  <Area type="monotone" dataKey="Income" stroke="#10b981" fill="url(#incomeFill)" strokeWidth={2.5} />
+                  <Area type="monotone" dataKey="Expenses" stroke="#f43f5e" fill="url(#expenseFill)" strokeWidth={2.5} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </section>
 
         <section className="panel">
           <div className="panel-heading">
-            <div><h2>Spending by Category</h2><p className="subtitle">This month</p></div>
+            <div><h2>Spending by Category</h2><p className="subtitle">{currentMonth}</p></div>
           </div>
           {categoryChartData.length === 0 ? (
-            <div className="empty-state">No expenses recorded this month.</div>
+            <div className="empty-state">No expenses recorded in this month.</div>
           ) : (
-            <>
-              <div className="chart-wrap">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={categoryChartData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={95} paddingAngle={3}>
-                      {categoryChartData.map((entry, index) => (
-                        <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={value => money(value)} />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </>
+            <div className="chart-wrap">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={categoryChartData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={80} paddingAngle={3}>
+                    {categoryChartData.map((entry, index) => (
+                      <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={value => money(value)} />
+                  <Legend
+  layout="vertical"
+  align="right"
+  verticalAlign="middle"
+  wrapperStyle={{
+    paddingLeft: "5px",
+    fontSize: "11px",
+    lineHeight: "18px",
+    maxWidth: "115px",
+    overflow: "hidden"
+  }}
+/>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </section>
       </div>
@@ -757,10 +929,11 @@ function App() {
             <button className="secondary-btn" onClick={() => setPage("Budgets")}>View all</button>
           </div>
           {budgets.length === 0 ? (
-            <div className="empty-state">Create a budget to track spending.</div>
+            <div className="empty-state">Create a budget using one of your dataset's expense categories.</div>
           ) : budgets.slice(0, 4).map(b => {
             const spent = getBudgetSpent(b.category);
-            const percent = Math.min(spent / b.limit * 100, 100);
+            const percent = b.limit > 0 ? Math.min(spent / b.limit * 100, 100) : 0;
+
             return (
               <div className="budget-item" key={b.id}>
                 <div className="budget-line">
@@ -802,7 +975,7 @@ function App() {
     <section className="panel">
       <div className="panel-heading">
         <div><h2>Monthly Financial Report</h2><p className="subtitle">Choose a month to review your finances</p></div>
-        <input className="field" type="month" value={reportMonth} onChange={e => setReportMonth(e.target.value)} />
+        <input className="field" type="month" value={reportMonth || currentMonth} onChange={e => setReportMonth(e.target.value)} />
       </div>
 
       <div className="report-summary">
@@ -812,11 +985,13 @@ function App() {
       </div>
 
       <h3 style={{ fontSize: 15 }}>Category breakdown</h3>
-      {EXPENSE_CATEGORIES.map(category => {
+      {reportCategories.length === 0 ? (
+        <div className="empty-state">No expense categories found for this month.</div>
+      ) : reportCategories.map(category => {
         const total = reportTransactions
           .filter(t => t.type === "expense" && t.category === category)
           .reduce((sum, t) => sum + amountValue(t.amount), 0);
-        if (!total) return null;
+
         return (
           <div className="budget-line" key={category} style={{ padding: "12px 0", borderBottom: "1px solid #f1f5f9" }}>
             <span>{category}</span><strong>{money(total)}</strong>
@@ -826,10 +1001,13 @@ function App() {
 
       <div style={{ marginTop: 20 }}>
         <button className="primary-btn" onClick={() => {
-          const oldPage = page;
           setPage("Transactions");
-          exportCSV();
-          setPage(oldPage);
+          setFilterCategory("All");
+          setFilterType("All");
+          setSearch("");
+          setFromDate("");
+          setToDate("");
+          setTimeout(exportCSV, 0);
         }}>
           <Download size={16} /> Export transactions CSV
         </button>
@@ -951,11 +1129,15 @@ function App() {
 
             <div className="form-group">
               <label>Transaction type</label>
-              <select value={transactionForm.type} onChange={e => setTransactionForm(f => ({
-                ...f,
-                type: e.target.value,
-                category: e.target.value === "income" ? "Salary" : "Food"
-              }))}>
+              <select value={transactionForm.type} onChange={e => {
+                const nextType = e.target.value;
+                const categories = nextType === "income" ? incomeCategories : expenseCategories;
+                setTransactionForm(f => ({
+                  ...f,
+                  type: nextType,
+                  category: categories[0] || "Other"
+                }));
+              }}>
                 <option value="expense">Expense</option>
                 <option value="income">Income</option>
               </select>
@@ -964,7 +1146,7 @@ function App() {
             <div className="form-group">
               <label>Category</label>
               <select value={transactionForm.category} onChange={e => setTransactionForm(f => ({ ...f, category: e.target.value }))}>
-                {(transactionForm.type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => <option key={c}>{c}</option>)}
+                {(transactionForm.type === "income" ? incomeCategories : expenseCategories).map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
 
@@ -999,7 +1181,7 @@ function App() {
             <div className="form-group">
               <label>Category</label>
               <select value={budgetForm.category} onChange={e => setBudgetForm(f => ({ ...f, category: e.target.value }))}>
-                {EXPENSE_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+                {expenseCategories.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
 
